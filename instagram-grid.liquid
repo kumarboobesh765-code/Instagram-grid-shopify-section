@@ -1,0 +1,832 @@
+{% comment %}
+  Instagram Grid Section — Sense Theme Compatible
+  Upload to: sections/instagram-grid.liquid
+{% endcomment %}
+
+
+
+<section id="instagram-grid-{{ section.id }}" class="instagram-grid-section">
+  <div class="ig-container">
+
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="ig-header">
+        {%- if section.settings.show_icon -%}
+          <div class="ig-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.title != blank -%}
+          <h2 class="ig-title">{{ section.settings.title }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.subtitle != blank -%}
+          <p class="ig-subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.profile_handle != blank -%}
+          {%- assign handle = section.settings.profile_handle | remove: '@' -%}
+          <a
+            class="ig-handle"
+            href="https://www.instagram.com/{{ handle }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >@{{ handle }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="ig-grid" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'post' -%}
+            {%- assign media_type = block.settings.media_type -%}
+
+            <li class="ig-item" {{ block.shopify_attributes }}>
+
+              {%- comment -%} ── UPLOADED VIDEO ── {%- endcomment -%}
+              {%- if media_type == 'video' and block.settings.video != blank -%}
+                <div class="ig-media-wrap">
+                  <video
+                    class="ig-video"
+                    {%- if section.settings.video_autoplay -%}autoplay muted loop playsinline{%- endif -%}
+                    {%- unless section.settings.video_autoplay -%}controls{%- endunless -%}
+                    preload="metadata"
+                    {%- if block.settings.image != blank -%}
+                      poster="{{ block.settings.image | image_url: width: 600 }}"
+                    {%- endif -%}
+                  >
+                    <source src="{{ block.settings.video }}" type="video/mp4">
+                  </video>
+                  <div class="ig-video-badge" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  </div>
+                  {%- if section.settings.show_overlay -%}
+                    <div class="ig-overlay">
+                      {%- if block.settings.likes != blank or block.settings.comments != blank -%}
+                        <div class="ig-stats">
+                          {%- if block.settings.likes != blank -%}
+                            <span class="ig-stat">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                              {{ block.settings.likes }}
+                            </span>
+                          {%- endif -%}
+                          {%- if block.settings.comments != blank -%}
+                            <span class="ig-stat">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                              {{ block.settings.comments }}
+                            </span>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+                      {%- if block.settings.caption != blank and section.settings.show_caption -%}
+                        <p class="ig-caption">{{ block.settings.caption | truncate: 80 }}</p>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+
+              {%- comment -%} ── INSTAGRAM REEL ── {%- endcomment -%}
+              {%- elsif media_type == 'reel' and block.settings.reel_url != blank -%}
+                {%- assign reel_url = block.settings.reel_url -%}
+                <div class="ig-media-wrap ig-media-wrap--reel">
+                  <div class="ig-reel-thumb" data-reel-url="{{ reel_url }}">
+                    {%- if block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 600
+                        | image_tag:
+                          loading: 'lazy',
+                          class: 'ig-img',
+                          widths: '300, 400, 600',
+                          sizes: '(max-width: 480px) 50vw, (max-width: 768px) 33vw, 25vw',
+                          alt: block.settings.alt_text | default: 'Instagram Reel'
+                      }}
+                    {%- else -%}
+                      <div class="ig-reel-placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
+                      </div>
+                    {%- endif -%}
+                    <button class="ig-play-btn" aria-label="{{ 'accessibility.play' | t | default: 'Play reel' }}">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="32" height="32" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </button>
+                    <div class="ig-reel-badge" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
+                      Reel
+                    </div>
+                  </div>
+                </div>
+
+              {%- comment -%} ── IMAGE (default) ── {%- endcomment -%}
+              {%- else -%}
+                <a
+                  class="ig-link"
+                  {%- if block.settings.post_url != blank -%}
+                    href="{{ block.settings.post_url }}"
+                  {%- elsif section.settings.profile_handle != blank -%}
+                    href="https://www.instagram.com/{{ section.settings.profile_handle | remove: '@' }}"
+                  {%- endif -%}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="{{ block.settings.alt_text | default: 'View Instagram post' | escape }}"
+                >
+                  {%- if block.settings.image != blank -%}
+                    <div class="ig-media-wrap">
+                      {{
+                        block.settings.image
+                        | image_url: width: 600
+                        | image_tag:
+                          loading: 'lazy',
+                          class: 'ig-img',
+                          widths: '300, 400, 600',
+                          sizes: '(max-width: 480px) 50vw, (max-width: 768px) 33vw, 25vw',
+                          alt: block.settings.alt_text | default: 'Instagram post'
+                      }}
+                      {%- if section.settings.show_overlay -%}
+                        <div class="ig-overlay">
+                          {%- if block.settings.likes != blank or block.settings.comments != blank -%}
+                            <div class="ig-stats">
+                              {%- if block.settings.likes != blank -%}
+                                <span class="ig-stat">
+                                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                  {{ block.settings.likes }}
+                                </span>
+                              {%- endif -%}
+                              {%- if block.settings.comments != blank -%}
+                                <span class="ig-stat">
+                                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                  {{ block.settings.comments }}
+                                </span>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                          {%- if block.settings.caption != blank and section.settings.show_caption -%}
+                            <p class="ig-caption">{{ block.settings.caption | truncate: 80 }}</p>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  {%- else -%}
+                    <div class="ig-placeholder">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="40" height="40" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </div>
+                  {%- endif -%}
+                </a>
+              {%- endif -%}
+
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      {%- if section.settings.show_button and section.settings.profile_handle != blank -%}
+        {%- assign handle = section.settings.profile_handle | remove: '@' -%}
+        <div class="ig-cta">
+          <a
+            href="https://www.instagram.com/{{ handle }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button button--secondary"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
+            {{ section.settings.button_label | default: 'Follow on Instagram' }}
+          </a>
+        </div>
+      {%- endif -%}
+
+    {%- else -%}
+      <div class="ig-empty">
+        <p>{{ 'sections.instagram.empty' | t | default: 'Add posts using the "Add block" button in the Theme Editor.' }}</p>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<div id="reel-modal-{{ section.id }}" class="ig-reel-modal" role="dialog" aria-modal="true" aria-label="Instagram Reel" hidden>
+  <div class="ig-modal-backdrop"></div>
+  <div class="ig-modal-inner">
+    <button class="ig-modal-close" aria-label="{{ 'accessibility.close' | t | default: 'Close' }}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="ig-modal-frame"></div>
+  </div>
+</div>
+
+
+
+{%- style -%}
+  #instagram-grid-{{ section.id }} {
+    --grid-cols: {{ section.settings.columns }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-container {
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 var(--page-width-margin, 20px);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-header {
+    text-align: center;
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-icon svg {
+    width: 36px;
+    height: 36px;
+    color: rgb(var(--color-foreground));
+  }
+
+  #instagram-grid-{{ section.id }} .ig-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: rgb(var(--color-foreground));
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-subtitle {
+    font-size: 1rem;
+    color: rgba(var(--color-foreground), 0.65);
+    margin: 0;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-handle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0095f6;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-handle:hover {
+    opacity: 0.75;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cols), 1fr);
+    gap: {{ section.settings.grid_gap }}px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media screen and (max-width: 768px) {
+    #instagram-grid-{{ section.id }} .ig-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    #instagram-grid-{{ section.id }} .ig-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+  }
+
+  #instagram-grid-{{ section.id }} .ig-item {
+    position: relative;
+    overflow: hidden;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-link {
+    display: block;
+    text-decoration: none;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-media-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: rgba(var(--color-foreground), 0.04);
+    cursor: pointer;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-link:hover .ig-img,
+  #instagram-grid-{{ section.id }} .ig-reel-thumb:hover .ig-img {
+    transform: scale(1.06);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    padding: 12px;
+    pointer-events: none;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-link:hover .ig-overlay,
+  #instagram-grid-{{ section.id }} .ig-media-wrap:hover .ig-overlay {
+    opacity: 1;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-stats {
+    display: flex;
+    gap: 16px;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-caption {
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-video-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-reel-thumb {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-reel-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.4);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-play-btn {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-reel-thumb:hover .ig-play-btn {
+    opacity: 1;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-play-btn:hover svg {
+    transform: scale(1.15);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-play-btn svg {
+    transition: transform 0.2s;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-reel-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    text-transform: uppercase;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-placeholder {
+    aspect-ratio: 1 / 1;
+    background: rgba(var(--color-foreground), 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(var(--color-foreground), 0.25);
+  }
+
+  #instagram-grid-{{ section.id }} .ig-cta {
+    text-align: center;
+    margin-top: 32px;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-cta .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #instagram-grid-{{ section.id }} .ig-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: rgba(var(--color-foreground), 0.45);
+    border: 2px dashed rgba(var(--color-foreground), 0.15);
+    border-radius: var(--border-radius-lg, 12px);
+    font-size: 0.9rem;
+  }
+
+  #reel-modal-{{ section.id }} {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #reel-modal-{{ section.id }}[hidden] {
+    display: none;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    cursor: pointer;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-inner {
+    position: relative;
+    z-index: 1;
+    width: min(400px, 90vw);
+    aspect-ratio: 9 / 16;
+    border-radius: var(--border-radius-lg, 12px);
+    overflow: hidden;
+    background: #000;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+    padding: 0;
+    line-height: 1;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-close:hover {
+    opacity: 1;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  #reel-modal-{{ section.id }} .ig-modal-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+{%- endstyle -%}
+
+
+<script>
+(function () {
+  var sectionEl = document.getElementById('instagram-grid-{{ section.id }}');
+  var modal     = document.getElementById('reel-modal-{{ section.id }}');
+  if (!sectionEl || !modal) return;
+
+  var backdrop = modal.querySelector('.ig-modal-backdrop');
+  var closeBtn = modal.querySelector('.ig-modal-close');
+  var frameEl  = modal.querySelector('.ig-modal-frame');
+
+  function openReel(reelUrl) {
+    var match = reelUrl.match(/\/(reel|p)\/([A-Za-z0-9_-]+)/);
+    if (!match) { window.open(reelUrl, '_blank'); return; }
+    var embedUrl = 'https://www.instagram.com/' + match[1] + '/' + match[2] + '/embed/';
+    frameEl.innerHTML = '<iframe src="' + embedUrl + '" frameborder="0" scrolling="no" allowfullscreen loading="lazy"></iframe>';
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    frameEl.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  sectionEl.addEventListener('click', function (e) {
+    var thumb = e.target.closest('.ig-reel-thumb');
+    if (thumb) {
+      e.preventDefault();
+      openReel(thumb.dataset.reelUrl);
+    }
+  });
+
+  backdrop.addEventListener('click', closeModal);
+  closeBtn.addEventListener('click', closeModal);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "Instagram Grid",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show Instagram icon",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Follow us on Instagram"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Shop our latest looks"
+    },
+    {
+      "type": "text",
+      "id": "profile_handle",
+      "label": "Instagram handle",
+      "placeholder": "yourhandle",
+      "info": "Enter without the @ symbol"
+    },
+    {
+      "type": "header",
+      "content": "Grid layout"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "options": [
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" },
+        { "value": "5", "label": "5 columns" },
+        { "value": "6", "label": "6 columns" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Gap between posts",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Section max width",
+      "min": 800,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "checkbox",
+      "id": "video_autoplay",
+      "label": "Autoplay uploaded videos (muted)",
+      "default": true,
+      "info": "Videos autoplay silently. Disable to show native controls."
+    },
+    {
+      "type": "header",
+      "content": "Hover overlay"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show hover overlay",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_caption",
+      "label": "Show caption in overlay",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Follow button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show follow button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Follow on Instagram"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "name": "Post / Video / Reel",
+      "settings": [
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Media type",
+          "options": [
+            { "value": "image",  "label": "Image" },
+            { "value": "video",  "label": "Uploaded video" },
+            { "value": "reel",   "label": "Instagram Reel (embed)" }
+          ],
+          "default": "image"
+        },
+        {
+          "type": "header",
+          "content": "Image / thumbnail"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Used as the post image, or as the thumbnail for videos and reels."
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt text",
+          "placeholder": "Describe this post for screen readers"
+        },
+        {
+          "type": "header",
+          "content": "Uploaded video"
+        },
+        {
+          "type": "video_url",
+          "id": "video",
+          "label": "Video URL",
+          "accept": ["youtube", "vimeo"],
+          "info": "Upload your video to Shopify Files (Settings → Files) and paste the .mp4 URL here."
+        },
+        {
+          "type": "header",
+          "content": "Instagram Reel"
+        },
+        {
+          "type": "url",
+          "id": "reel_url",
+          "label": "Reel URL",
+          "info": "Full Instagram Reel URL, e.g. https://www.instagram.com/reel/ABC123/"
+        },
+        {
+          "type": "header",
+          "content": "Post link (images only)"
+        },
+        {
+          "type": "url",
+          "id": "post_url",
+          "label": "Instagram post URL",
+          "info": "Optional — links to a specific post."
+        },
+        {
+          "type": "header",
+          "content": "Overlay details"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "placeholder": "Caption shown on hover"
+        },
+        {
+          "type": "text",
+          "id": "likes",
+          "label": "Likes count",
+          "placeholder": "e.g. 1.2k"
+        },
+        {
+          "type": "text",
+          "id": "comments",
+          "label": "Comments count",
+          "placeholder": "e.g. 48"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Grid",
+      "blocks": [
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" },
+        { "type": "post" }
+      ]
+    }
+  ]
+}
+{% endschema %}
